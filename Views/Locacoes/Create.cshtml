@@ -1,0 +1,44 @@
+﻿@model Locacao
+@{
+    ViewData["Title"] = "Nova Locação";
+}
+
+<h2>Nova Locação</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div style="color:green; margin-bottom:10px;">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div style="color:red; margin-bottom:10px;">
+        @TempData["Error"]
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    <div style="margin-bottom:10px;">
+        <label>Cliente:</label>
+        <select asp-for="ClienteId" asp-items="@(new SelectList(ViewBag.Clientes, "Id", "Nome"))"></select>
+    </div>
+
+    <div style="margin-bottom:10px;">
+        <label>Veículo:</label>
+        <select asp-for="VeiculoId" asp-items="@(new SelectList(ViewBag.Veiculos, "Id", "Modelo"))"></select>
+    </div>
+
+    <div style="margin-bottom:10px;">
+        <label>Data Retirada:</label>
+        <input asp-for="DataRetirada" type="date" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+        <label>Data Devolução:</label>
+        <input asp-for="DataDevolucao" type="date" />
+    </div>
+
+    <button type="submit">Criar Locação</button>
+</form>
