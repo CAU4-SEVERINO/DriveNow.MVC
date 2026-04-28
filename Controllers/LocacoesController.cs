@@ -1,11 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using DriveNow.MVC.Models;
+using DriveNow.MVC.Services;
 
 namespace DriveNow.MVC.Controllers
 {
-    using DriveNow.MVC.Models;
-    using DriveNow.MVC.Services;
-    using Microsoft.AspNetCore.Mvc;
-
     public class LocacoesController : Controller
     {
         private readonly DriveNowApiService _apiService;
@@ -15,27 +13,66 @@ namespace DriveNow.MVC.Controllers
             _apiService = apiService;
         }
 
-        // GET: Nova Locação
+        // GET: Locação (Create)
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewBag.Clientes = await _apiService.GetClientesAsync();
-            ViewBag.Veiculos = await _apiService.GetVeiculosAsync();
+            var clientes = await _apiService.GetClientesAsync();
+            var veiculos = await _apiService.GetVeiculosAsync();
+
+            ViewBag.Clientes = clientes;
+            ViewBag.Veiculos = veiculos;
+
             return View();
         }
 
-        // POST: Criar Locação
         [HttpPost]
-        public async Task<IActionResult> Create(Locacao locacao)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Locacao locacao, IFormFile FotoCliente, IFormFile FotoVeiculo)
         {
             try
             {
+                // 📸 Salvar foto do cliente
+                if (FotoCliente != null && FotoCliente.Length > 0)
+                {
+                    var nomeArquivo = Guid.NewGuid() + Path.GetExtension(FotoCliente.FileName);
+                    var caminhoFisico = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/imagens", nomeArquivo);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(caminhoFisico));
+
+                    using (var stream = new FileStream(caminhoFisico, FileMode.Create))
+                    {
+                        await FotoCliente.CopyToAsync(stream);
+                    }
+
+                    locacao.FotoClienteCaminho = "/imagens/" + nomeArquivo;
+                }
+
+                // 📸 Salvar foto do veículo
+                if (FotoVeiculo != null && FotoVeiculo.Length > 0)
+                {
+                    var nomeArquivo = Guid.NewGuid() + Path.GetExtension(FotoVeiculo.FileName);
+                    var caminhoFisico = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/imagens", nomeArquivo);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(caminhoFisico));
+
+                    using (var stream = new FileStream(caminhoFisico, FileMode.Create))
+                    {
+                        await FotoVeiculo.CopyToAsync(stream);
+                    }
+
+                    locacao.FotoVeiculoCaminho = "/imagens/" + nomeArquivo;
+                }
+
+                // 🚀 Enviar para API
                 await _apiService.CriarLocacaoAsync(locacao);
+
                 TempData["Success"] = "Locação criada com sucesso!";
-                return RedirectToAction("Create");
+                return RedirectToAction(nameof(Create));
             }
             catch (ApplicationException ex)
             {
-                TempData["Error"] = ex.Message; // alerta do API, ex: veículo indisponível
+                TempData["Error"] = ex.Message;
                 ViewBag.Clientes = await _apiService.GetClientesAsync();
                 ViewBag.Veiculos = await _apiService.GetVeiculosAsync();
                 return View(locacao);

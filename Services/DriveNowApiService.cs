@@ -1,8 +1,8 @@
-﻿namespace DriveNow.MVC.Services
-{
-    using DriveNow.MVC.Models;
-    using System.Net.Http.Json;
+﻿using DriveNow.MVC.Models;
+using System.Net.Http.Json;
 
+namespace DriveNow.MVC.Services
+{
     public class DriveNowApiService
     {
         private readonly IHttpClientFactory _httpClientFactory;
@@ -27,6 +27,9 @@
         public async Task<Locacao> CriarLocacaoAsync(Locacao locacao)
         {
             var client = _httpClientFactory.CreateClient("DriveNowAPI");
+
+          
+
             var response = await client.PostAsJsonAsync("api/locacoes", locacao);
 
             if (!response.IsSuccessStatusCode)

@@ -6,5 +6,8 @@
         public int VeiculoId { get; set; }
         public DateTime DataRetirada { get; set; }
         public DateTime DataDevolucao { get; set; }
+
+        public string FotoClienteCaminho { get; set; }
+        public string FotoVeiculoCaminho { get; set; }
     }
 }

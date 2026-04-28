@@ -19,15 +19,17 @@
     </div>
 }
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" enctype="multipart/form-data">
     <div style="margin-bottom:10px;">
         <label>Cliente:</label>
         <select asp-for="ClienteId" asp-items="@(new SelectList(ViewBag.Clientes, "Id", "Nome"))"></select>
+        <input type="file" name="FotoCliente" accept="image/*" />
     </div>
 
     <div style="margin-bottom:10px;">
         <label>Veículo:</label>
         <select asp-for="VeiculoId" asp-items="@(new SelectList(ViewBag.Veiculos, "Id", "Modelo"))"></select>
+        <input type="file" name="FotoVeiculo" accept="image/*" />
     </div>
 
     <div style="margin-bottom:10px;">
